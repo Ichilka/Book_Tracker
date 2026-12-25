@@ -1,161 +1,54 @@
-/* General Styling */
-body {
-    font-family: 'Poppins', sans-serif;
-    margin: 0;
-    background-color: #2e2e2e;
-    color: #f5f5f5;
-    background-image: url('/static/background-placeholder.jpg');
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed;
+:root {
+  --page: #f4f1ea; --card: #fdfbf7; --ink: #211d18; --soft: #5e554a; --muted: #766d61;
+  --line: rgba(33, 29, 24, .12); --accent: #24513f; --board: #c9b18c; --board-edge: #a98f68;
+  --ease: 160ms cubic-bezier(.22, 1, .36, 1);
 }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--page); color: var(--ink); font: 400 15px/22px "Segoe UI", system-ui, sans-serif; padding: 0 32px 80px; }
+.top, main { max-width: 1120px; margin: 0 auto; }
+.top { display: flex; align-items: baseline; gap: 16px; padding: 40px 0 24px; }
+h1 { font: 400 36px/40px Georgia, serif; letter-spacing: -.01em; }
+.count { color: var(--muted); margin-right: auto; white-space: nowrap; }
+.top button { white-space: nowrap; }
+button, select, input { font: inherit; color: inherit; border: 1px solid var(--line); border-radius: 8px; background: var(--card); height: 36px; padding: 0 12px; }
+button { cursor: pointer; transition: background-color var(--ease); }
+button:hover { background: #efe9df; }
+.primary { background: var(--accent); border-color: var(--accent); color: #fff; height: 40px; padding: 0 16px; }
+.primary:hover { background: #1b4031; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.note { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; }
 
-/* Header */
-h1 {
-    text-align: center;
-    color: #ffd700; /* Gold color */
-    font-weight: 600;
-}
+.shelf { padding-top: 32px; }
+h2 { font: 400 22px/28px Georgia, serif; }
+h2 span { font: 400 14px/20px "Segoe UI", system-ui, sans-serif; color: var(--muted); margin-left: 4px; font-variant-numeric: tabular-nums; }
+.shelf ul { list-style: none; padding: 0; margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fill, 148px); gap: 32px; overflow-x: clip; }
+.shelf li { display: grid; grid-template-rows: auto auto auto 1fr; align-content: start; }
 
-/* Container and Columns */
-.container {
-    display: flex;
-    justify-content: space-between;
-    padding: 20px;
-    margin-top: 30px;
-}
-.column {
-    flex: 1;
-    padding: 10px;
-    max-width: 30%;
-}
+/* The books stand on a plank that runs the full width of the shelf. */
+.cover { position: relative; width: 148px; height: 216px; overflow: hidden; border-radius: 2px 4px 4px 2px; padding: 24px 12px 16px 20px; display: flex; flex-direction: column; justify-content: space-between; color: #f3e8cf; box-shadow: inset 10px 0 0 rgba(0, 0, 0, .14), inset 11px 0 0 rgba(255, 255, 255, .12), 0 1px 2px rgba(0, 0, 0, .2); }
+.shelf li::before { content: ""; grid-area: 1 / 1; align-self: end; height: 10px; margin: 0 -32px -10px 0; background: var(--board); border-bottom: 3px solid var(--board-edge); }
+.shelf li:last-child::before { margin-right: -1200px; }
+.shelf li > .cover { grid-area: 1 / 1; }
+.cover-title { font: 400 16px/20px Georgia, serif; overflow-wrap: anywhere; }
+.cover-author { font-size: 12px; line-height: 16px; }
+.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cloth-0 { background: #24513f; } .cloth-1 { background: #7a2e2a; } .cloth-2 { background: #2c4460; }
+.cloth-3 { background: #80551f; } .cloth-4 { background: #4a3a55; } .cloth-5 { background: #3f4a35; }
 
-/* Book Cards */
-.book-card {
-    background-color: rgba(68, 68, 68, 0.9);
-    border-radius: 8px;
-    padding: 15px;
-    margin: 10px 0;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
-    transition: transform 0.2s ease-in-out;
-    text-align: center;
-}
-.book-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.7);
-}
-.book-card h3 {
-    margin: 10px 0;
-    font-size: 1.2em;
-}
-.book-card p {
-    margin: 5px 0;
-    color: #ddd;
-}
+h3 { font-size: 15px; font-weight: 500; line-height: 20px; margin-top: 24px; }
+li p { color: var(--soft); font-size: 13px; line-height: 20px; }
+.actions { display: flex; justify-content: space-between; gap: 4px; margin-top: 8px; align-self: end; }
+.actions select, .actions button { height: 28px; font-size: 12px; border-radius: 6px; padding: 0 8px; background: transparent; }
+.actions select { padding: 0; width: 96px; }
+.actions .remove button { color: var(--muted); border-color: transparent; padding: 0; }
+.actions .remove button:hover { color: #9b2c25; }
+.empty { color: var(--muted); margin-top: 12px; }
 
-/* Book Cover Image */
-.book-cover {
-    max-width: 100%;
-    max-height: 200px;
-    object-fit: cover;
-    margin-bottom: 15px;
-}
-
-/* Add Book Button */
-.add-book-btn {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    background-color: #ffd700;
-    color: #2e2e2e;
-    border: none;
-    border-radius: 50%;
-    width: 60px;
-    height: 60px;
-    font-size: 18px;
-    font-weight: bold;
-    cursor: pointer;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-.add-book-btn:hover {
-    background-color: #ffa500;
-}
-
-/* Enhanced Delete Button */
-.delete-btn {
-    color: #f44336; /* Red color */
-    font-size: 24px;
-    cursor: pointer;
-    text-decoration: none;
-    transition: transform 0.2s ease, color 0.2s ease;
-}
-.delete-btn:hover {
-    transform: scale(1.1);
-    color: #ff0000;
-}
-
-/* Modal */
-.modal {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.8);
-    z-index: 9999;
-    overflow: hidden;
-}
-.modal-content {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background-color: #444;
-    padding: 20px;
-    border-radius: 10px;
-    width: 80%;
-    max-width: 400px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
-}
-.modal-content .close {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    font-size: 18px;
-    cursor: pointer;
-    color: #f5f5f5;
-}
-
-/* Add Book Form */
-.add-form {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    margin: 10px;
-}
-.add-form label {
-    margin-top: 10px;
-    color: #ffd700;
-}
-.add-form input, .add-form select, button {
-    margin-top: 10px;
-    width: 100%;
-}
-button {
-    background-color: #444;
-    color: #f5f5f5;
-    border: none;
-    padding: 10px 15px;
-    border-radius: 5px;
-    font-weight: 600;
-    cursor: pointer;
-}
-button:hover {
-    background-color: #ffd700;
-    color: #2e2e2e;
-}
+dialog { margin: auto; border: 1px solid var(--line); border-radius: 16px; padding: 24px; width: min(400px, calc(100vw - 32px)); background: var(--card); color: var(--ink); box-shadow: 0 8px 24px rgba(0, 0, 0, .12); }
+dialog::backdrop { background: rgba(33, 29, 24, .4); }
+dialog form { display: grid; gap: 16px; }
+label { display: grid; gap: 4px; font-size: 13px; color: var(--soft); }
+label input, label select { height: 40px; font-size: 15px; color: var(--ink); background: #fff; }
+.row { display: flex; justify-content: flex-end; gap: 8px; }
+.row button { height: 40px; }
+@media (max-width: 600px) { body { padding: 0 16px 48px; } .shelf ul { grid-template-columns: repeat(2, 148px); gap: 32px 24px; } h1 { font-size: 24px; white-space: nowrap; } .top { gap: 12px; padding-top: 24px; } }

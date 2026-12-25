@@ -1,111 +1,70 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Book Tracker</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book Tracker</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
 <body>
-    <h1>Book Tracker</h1>
-    <div class="container">
-        <!-- Finished Books -->
-        <div class="column">
-            <h2>📘 Finished Books</h2>
-            {% for book in books if book.status == 'Finished' %}
-            <div class="book-card">
-                {% if book.image_url %}
-                <img src="{{ book.image_url }}" alt="{{ book.title }}" class="book-cover">
-                {% endif %}
-                <h3>{{ book.title }}</h3>
-                <p>By {{ book.author }}</p>
-                <!-- Enhanced Delete Button -->
-                <a href="{{ url_for('delete_book', book_id=book.id) }}" class="delete-btn">
-                    <i class="fas fa-trash-alt"></i>
-                </a>
-            </div>
-            {% endfor %}
-        </div>
+<header class="top">
+  <h1>Book Tracker</h1>
+  <p class="count">{{ total }} book{{ '' if total == 1 else 's' }}</p>
+  <button class="primary" type="button" data-open>Add a book</button>
+</header>
 
-        <!-- In Progress Books -->
-        <div class="column">
-            <h2>📖 In Progress</h2>
-            {% for book in books if book.status == 'In Progress' %}
-            <div class="book-card">
-                {% if book.image_url %}
-                <img src="{{ book.image_url }}" alt="{{ book.title }}" class="book-cover">
-                {% endif %}
-                <h3>{{ book.title }}</h3>
-                <p>By {{ book.author }}</p>
-                <a href="{{ url_for('delete_book', book_id=book.id) }}" class="delete-btn">
-                    <i class="fas fa-trash-alt"></i>
-                </a>
-            </div>
-            {% endfor %}
-        </div>
+<main>
+{% for message in get_flashed_messages() %}<p class="note" role="status">{{ message }}</p>{% endfor %}
 
-        <!-- Want to Read Books -->
-        <div class="column">
-            <h2>📚 Want to Read</h2>
-            {% for book in books if book.status == 'Want to Read' %}
-            <div class="book-card">
-                {% if book.image_url %}
-                <img src="{{ book.image_url }}" alt="{{ book.title }}" class="book-cover">
-                {% endif %}
-                <h3>{{ book.title }}</h3>
-                <p>By {{ book.author }}</p>
-                <a href="{{ url_for('delete_book', book_id=book.id) }}" class="delete-btn">
-                    <i class="fas fa-trash-alt"></i>
-                </a>
-            </div>
-            {% endfor %}
-        </div>
-    </div>
+{% for key, name, books in shelves %}
+<section class="shelf{{ ' now' if key == 'In Progress' }}" aria-labelledby="shelf-{{ loop.index }}">
+  <h2 id="shelf-{{ loop.index }}">{{ name }} <span>{{ books|length }}</span></h2>
+  {% if books %}
+  <ul>
+  {% for book in books %}
+    <li>
+      <div class="cover cloth-{{ book.cloth }}">
+        <span class="cover-title">{{ book.title }}</span>
+        <span class="cover-author">{{ book.author }}</span>
+        {% if book.image_url %}<img src="{{ book.image_url }}" alt="" loading="lazy" onerror="this.remove()">{% endif %}
+      </div>
+      <h3>{{ book.title }}</h3>
+      <p>{{ book.author }}</p>
+      <div class="actions">
+        <form action="{{ url_for('move_book', book_id=book.id) }}" method="post">
+          <select name="status" aria-label="Shelf for {{ book.title }}" onchange="this.form.submit()">
+          {% for value, label in choices.items() %}<option value="{{ value }}"{{ ' selected' if value == key }}>{{ label }}</option>{% endfor %}
+          </select>
+          <noscript><button>Move</button></noscript>
+        </form>
+        <form action="{{ url_for('delete_book', book_id=book.id) }}" method="post" data-title="{{ book.title }}" class="remove">
+          <button aria-label="Remove {{ book.title }}">Remove</button>
+        </form>
+      </div>
+    </li>
+  {% endfor %}
+  </ul>
+  {% else %}<p class="empty">Nothing on this shelf yet.</p>{% endif %}
+</section>
+{% endfor %}
+</main>
 
-    <!-- Add Book Button -->
-    <button class="add-book-btn" onclick="toggleModal()">Add Book</button>
+<dialog aria-labelledby="add-title">
+  <form action="{{ url_for('add_book') }}" method="post">
+    <h2 id="add-title">Add a book</h2>
+    <label>Title<input name="title" maxlength="100" required autofocus></label>
+    <label>Author<input name="author" maxlength="100" required></label>
+    <label>Shelf<select name="status">{% for value, label in choices.items() %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label>
+    <div class="row"><button type="button" data-close>Cancel</button><button class="primary">Add</button></div>
+  </form>
+</dialog>
 
-    <!-- Add Book Modal -->
-    <div id="addBookModal" class="modal">
-        <div class="modal-content">
-            <span class="close" onclick="toggleModal()">&times;</span>
-            <form action="{{ url_for('add_book') }}" method="POST" class="add-form">
-                <label for="title">Book Title:</label>
-                <input list="book-titles" type="text" id="title" name="title" required>
-                <datalist id="book-titles">
-                    {% for book in books %}
-                    <option value="{{ book.title }}">
-                    {% endfor %}
-                </datalist>
-
-                <label for="author">Author:</label>
-                <input list="book-authors" type="text" id="author" name="author" required>
-                <datalist id="book-authors">
-                    {% for book in books %}
-                    <option value="{{ book.author }}">
-                    {% endfor %}
-                </datalist>
-
-                <label for="status">Status:</label>
-                <select id="status" name="status" required>
-                    <option value="Finished">Finished</option>
-                    <option value="In Progress">In Progress</option>
-                    <option value="Want to Read">Want to Read</option>
-                </select>
-
-                <button type="submit">Add Book</button>
-            </form>
-        </div>
-    </div>
-
-    <script>
-        function toggleModal() {
-            const modal = document.getElementById('addBookModal');
-            modal.style.display = modal.style.display === 'block' ? 'none' : 'block';
-            document.body.style.overflow = modal.style.display === 'block' ? 'hidden' : 'auto'; /* Disable body scroll when modal is open */
-        }
-    </script>
+<script>
+  const dialog = document.querySelector("dialog");
+  document.querySelector("[data-open]").onclick = () => dialog.showModal();
+  document.querySelector("[data-close]").onclick = () => dialog.close();
+  document.querySelectorAll(".remove").forEach(form => form.onsubmit = () => confirm(`Remove ${form.dataset.title}?`));
+</script>
 </body>
 </html>
